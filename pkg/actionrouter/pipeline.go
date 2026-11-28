@@ -144,6 +144,14 @@ func (d templateData) CorrelatedInvocationsID() string {
 	return d.state.requestMetadata.GetCorrelatedInvocationsId()
 }
 
+func (d templateData) ToolName() string {
+	return d.state.requestMetadata.GetToolDetails().GetToolName()
+}
+
+func (d templateData) ToolVersion() string {
+	return d.state.requestMetadata.GetToolDetails().GetToolVersion()
+}
+
 type platformView struct {
 	platform *remoteexecution.Platform
 }

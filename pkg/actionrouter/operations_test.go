@@ -269,10 +269,12 @@ func TestTemplateRequestMetadata(t *testing.T) {
 	op, err := newEditEnvironmentOp(&pb.EditEnvironment{Set: map[string]string{
 		"BUILD_INVOCATION_ID": "{{.InvocationID}}",
 		"BUILD_TARGET":        "{{.TargetLabel}}",
+		"BUILD_TOOL":          "{{.ToolName}}@{{.ToolVersion}}",
 	}})
 	require.NoError(t, err)
 	s := newState(nil, "", nil, nil)
 	s.requestMetadata = &remoteexecution.RequestMetadata{
+		ToolDetails:      &remoteexecution.ToolDetails{ToolName: "bazel", ToolVersion: "9.3.0"},
 		ToolInvocationId: "inv-123",
 		TargetId:         "//foo:bar",
 	}
@@ -281,11 +283,12 @@ func TestTemplateRequestMetadata(t *testing.T) {
 	require.Equal(t, []*remoteexecution.Command_EnvironmentVariable{
 		{Name: "BUILD_INVOCATION_ID", Value: "inv-123"},
 		{Name: "BUILD_TARGET", Value: "//foo:bar"},
+		{Name: "BUILD_TOOL", Value: "bazel@9.3.0"},
 	}, s.command.EnvironmentVariables)
 }
 
 func TestTemplateRequestMetadataNilSafe(t *testing.T) {
-	op, err := newEditEnvironmentOp(&pb.EditEnvironment{Set: map[string]string{"X": "{{.InvocationID}}"}})
+	op, err := newEditEnvironmentOp(&pb.EditEnvironment{Set: map[string]string{"X": "{{.InvocationID}}{{.ToolName}}{{.ToolVersion}}"}})
 	require.NoError(t, err)
 	s := newState(nil, "", nil, nil) // requestMetadata is nil
 	require.NoError(t, op.apply(s))

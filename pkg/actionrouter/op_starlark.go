@@ -185,6 +185,8 @@ var actionAttrNames = []string{
 	"invocation_id",
 	"platform",
 	"target_label",
+	"tool_name",
+	"tool_version",
 	"working_directory",
 }
 
@@ -231,6 +233,10 @@ func (a *starlarkAction) Attr(name string) (starlark.Value, error) {
 		return starlark.String(a.state.requestMetadata.GetConfigurationId()), nil
 	case "correlated_invocations_id":
 		return starlark.String(a.state.requestMetadata.GetCorrelatedInvocationsId()), nil
+	case "tool_name":
+		return starlark.String(a.state.requestMetadata.GetToolDetails().GetToolName()), nil
+	case "tool_version":
+		return starlark.String(a.state.requestMetadata.GetToolDetails().GetToolVersion()), nil
 	default:
 		// (nil, nil) signals "no such attribute" to Starlark.
 		return nil, nil
