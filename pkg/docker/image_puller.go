@@ -2,6 +2,7 @@ package docker
 
 import (
 	"context"
+	"runtime"
 	"time"
 
 	"github.com/buildbarn/bb-storage/pkg/util"
@@ -71,7 +72,10 @@ func (p *ImagePuller) getImageFromRefImpl(ctx context.Context, imageRef string) 
 		return nil, util.StatusWrap(err, "Failed to get authentication")
 	}
 
-	desc, err := remote.Get(ref, remote.WithAuth(auth), remote.WithContext(ctx))
+	// An image index is resolved to one platform. The library default is linux/amd64, which would give the
+	// wrong architecture to a fetcher running on arm64, so ask for the platform this process runs on.
+	platform := v1.Platform{OS: "linux", Architecture: runtime.GOARCH}
+	desc, err := remote.Get(ref, remote.WithAuth(auth), remote.WithContext(ctx), remote.WithPlatform(platform))
 	if err != nil {
 		return nil, util.StatusWrap(err, "Failed to fetch image descriptor")
 	}
