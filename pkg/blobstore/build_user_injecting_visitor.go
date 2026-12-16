@@ -82,6 +82,23 @@ func (v *BuildUserInjectingVisitor) OnLayerComplete(ctx context.Context) error {
 	return v.inner.OnLayerComplete(ctx)
 }
 
+// AddMissingFiles adds /etc/passwd and /etc/group with only the build
+// user's entry for each file that the image does not have, so that images
+// without these files (e.g. ones built from scratch) can be used. Call it
+// after the last layer. canCreateFile reports whether a file can be added at
+// a path without replacing an entry of the image.
+func (v *BuildUserInjectingVisitor) AddMissingFiles(ctx context.Context, canCreateFile func(path string) bool) error {
+	for _, path := range []string{"etc/passwd", "etc/group"} {
+		if !canCreateFile(path) {
+			continue
+		}
+		if err := v.OnFileSeen(ctx, path, strings.NewReader(""), 0o644); err != nil {
+			return err
+		}
+	}
+	return nil
+}
+
 // setIDEntry makes sure that the entry corresponding to the given ID matches
 // entryLine.
 func setIDEntry(data io.Reader, id int, defaultName string, entryLine func(string, string, string) string) (io.Reader, error) {

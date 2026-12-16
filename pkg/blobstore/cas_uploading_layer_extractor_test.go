@@ -353,6 +353,40 @@ func TestCASUploadingLayerExtractor(t *testing.T) {
 	})
 }
 
+func TestCASUploadingLayerExtractorCanCreateFile(t *testing.T) {
+	ctx := context.Background()
+	ctrl := gomock.NewController(t)
+	mockCas := mock.NewMockBlobAccess[*chunk.Chunk](ctrl)
+	df := digest.MustNewFunction("test", remoteexecution.DigestFunction_SHA256)
+	trackingCas := newFilesystemTrackingBlobAccess(mockCas, df)
+	mockCas.EXPECT().Put(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil).AnyTimes()
+
+	extractor := NewCASUploadingLayerExtractor(trackingCas, trackingCas, df)
+	require.True(t, extractor.CanCreateFile("etc/passwd"))
+
+	require.NoError(t, extractor.OnFileSeen(ctx, "etc/passwd", strings.NewReader("root:x:0:0::/:/bin/sh\n"), 0o644))
+	require.NoError(t, extractor.OnSymlinkSeen(ctx, "etc/group", "/usr/lib/group"))
+	require.NoError(t, extractor.OnSymlinkSeen(ctx, "usretc", "usr/etc"))
+	require.NoError(t, extractor.OnFileSeen(ctx, "file", strings.NewReader("contents"), 0o644))
+	require.NoError(t, extractor.OnDirectorySeen(ctx, "dir"))
+
+	for path, want := range map[string]bool{
+		"etc/passwd":        false,
+		"etc/group":         false,
+		"etc/hosts":         true,
+		"usretc/passwd":     false,
+		"file/passwd":       false,
+		"dir":               false,
+		"dir/passwd":        true,
+		"absent/dir/passwd": true,
+	} {
+		require.Equal(t, want, extractor.CanCreateFile(path), path)
+	}
+
+	require.NoError(t, extractor.OnFileSeen(ctx, "etc/.wh.passwd", strings.NewReader(""), 0o644))
+	require.True(t, extractor.CanCreateFile("etc/passwd"))
+}
+
 func TestUploadDirStateSortedEntries(t *testing.T) {
 	ctx := context.Background()
 	df := digest.MustNewFunction("test", remoteexecution.DigestFunction_SHA256)

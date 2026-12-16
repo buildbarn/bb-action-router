@@ -260,15 +260,29 @@ func (materializer) populateRoot(ctx context.Context, dirPath string, fetchCoord
 			return fmt.Errorf("ensure %s exists: %w", p, err)
 		}
 	}
-	if err := ensureHostsFile(dirPath); err != nil {
-		return fmt.Errorf("prepare /etc/hosts: %w", err)
+	if err := ensureEtcFiles(dirPath); err != nil {
+		return fmt.Errorf("prepare /etc: %w", err)
 	}
 	return nil
 }
 
-// ensureHostsFile provides loopback entries and a bind mount destination when
-// the image has no /etc/hosts. The helper decides whether to bind its own file.
-func ensureHostsFile(dirPath string) error {
+// etcFiles are the files that ensureEtcFiles creates when the image has no
+// such file, with their contents. They are bind mount destinations for the
+// chroot helper's default etc-files list, and the helper binds a file only if
+// it exists. The loopback entries of /etc/hosts give localhost resolution when
+// the helper does not bind its own file.
+var etcFiles = []struct {
+	name     string
+	contents string
+}{
+	{"hostname", ""},
+	{"hosts", "127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n"},
+	{"resolv.conf", ""},
+}
+
+// ensureEtcFiles creates the etcFiles that the image does not have. The
+// helper decides whether to bind its own files onto them.
+func ensureEtcFiles(dirPath string) error {
 	root, err := os.OpenRoot(dirPath)
 	if err != nil {
 		return err
@@ -287,7 +301,16 @@ func ensureHostsFile(dirPath string) error {
 	} else if err != nil {
 		return err
 	}
-	file, err := root.OpenFile("etc/hosts", os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
+	for _, f := range etcFiles {
+		if err := createFileIfMissing(root, "etc/"+f.name, f.contents); err != nil {
+			return fmt.Errorf("/etc/%s: %w", f.name, err)
+		}
+	}
+	return nil
+}
+
+func createFileIfMissing(root *os.Root, name, contents string) error {
+	file, err := root.OpenFile(name, os.O_WRONLY|os.O_CREATE|os.O_EXCL, 0o644)
 	if errors.Is(err, os.ErrExist) {
 		// Preserve existing entries, including symlinks interpreted inside the chroot.
 		return nil
@@ -295,7 +318,7 @@ func ensureHostsFile(dirPath string) error {
 	if err != nil {
 		return err
 	}
-	if _, err := file.WriteString("127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n"); err != nil {
+	if _, err := file.WriteString(contents); err != nil {
 		file.Close()
 		return err
 	}

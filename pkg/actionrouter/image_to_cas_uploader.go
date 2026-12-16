@@ -133,6 +133,10 @@ func (u *ImageToCASUploader) uploadImageToCASImpl(ctx context.Context, ref strin
 		}
 	}
 
+	if err := visitor.AddMissingFiles(ctx, extractor.CanCreateFile); err != nil {
+		return nil, util.StatusWrap(err, "Failed to add the build user's /etc files")
+	}
+
 	rootDigest, err := extractor.UploadDirectories(ctx)
 	if err != nil {
 		return nil, util.StatusWrap(err, "Failed to upload directories")

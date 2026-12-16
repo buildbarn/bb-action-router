@@ -139,6 +139,22 @@ func (e *CASUploadingLayerExtractor) OnLayerComplete(ctx context.Context) error 
 	return e.root.resolveHardlinks(e.root)
 }
 
+// CanCreateFile reports whether OnFileSeen can add a file at path without
+// replacing an entry of the image: path does not exist, and no parent of path
+// is a file or a link.
+func (e *CASUploadingLayerExtractor) CanCreateFile(path string) bool {
+	dirname, filename := filepath.Split(path)
+	node := e.root
+	for _, name := range splitPath(dirname) {
+		child, ok := node.subDirs[name]
+		if !ok {
+			return !node.exists(name)
+		}
+		node = child
+	}
+	return !node.exists(filename)
+}
+
 // UploadDirectories uploads the accumulated filesystem state to the CAS
 // returning the digest of the root directory.
 func (e *CASUploadingLayerExtractor) UploadDirectories(ctx context.Context) (*remoteexecution.Digest, error) {
@@ -216,6 +232,14 @@ func (u *uploadDirState) getOrCreateChildDirState(path string) *uploadDirState {
 		node = child
 	}
 	return node
+}
+
+func (u *uploadDirState) exists(filename string) bool {
+	_, isFile := u.files[filename]
+	_, isDir := u.subDirs[filename]
+	_, isSymlink := u.symlinks[filename]
+	_, isHardLink := u.hardLinks[filename]
+	return isFile || isDir || isSymlink || isHardLink
 }
 
 func (u *uploadDirState) delete(filename string) {

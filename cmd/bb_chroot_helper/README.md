@@ -99,6 +99,8 @@ keep-dirs = ["runner", "nix"]
 
 # Host /etc files bind-mounted into the image's /etc, so the action sees the
 # host's version. Replaces the built-in list, which is what's shown here.
+# Only files that the image root has are bound. In sideloaded mode the docker
+# root fetcher creates the files of the built-in list that the image lacks.
 etc-files = ["resolv.conf", "hostname", "hosts"]
 
 # UID:GID the action runs as inside the helper's user namespace. Must match the
