@@ -29,7 +29,7 @@ func TestListenUnixSocketMode(t *testing.T) {
 	}
 }
 
-func TestBuildRootHostsFile(t *testing.T) {
+func TestBuildRootEtcFiles(t *testing.T) {
 	ctx := t.Context()
 	blobs := ephemeralcas.New(t.TempDir()).CAS()
 	putter := cas.NewProtoPutter(bb_cas.NewReaderPutter(blobs.ChunkStorage, blobs.ChunkMappingStorage), blobs.CDCParametersFetcher)
@@ -65,19 +65,21 @@ func TestBuildRootHostsFile(t *testing.T) {
 			if err != nil {
 				t.Fatal(err)
 			}
-			hosts := filepath.Join(dir, "etc", "hosts")
-			if len(tc.symlinks) != 0 {
-				if target, err := os.Readlink(hosts); err != nil || target != imageTarget {
-					t.Fatalf("Readlink(%s) = %q, %v, want %q", hosts, target, err, imageTarget)
+			for _, f := range etcFiles {
+				p := filepath.Join(dir, "etc", f.name)
+				if f.name == "hosts" && len(tc.symlinks) != 0 {
+					if target, err := os.Readlink(p); err != nil || target != imageTarget {
+						t.Fatalf("Readlink(%s) = %q, %v, want %q", p, target, err, imageTarget)
+					}
+					continue
 				}
-				return
-			}
-			contents, err := os.ReadFile(hosts)
-			if err != nil {
-				t.Fatal(err)
-			}
-			if want := "127.0.0.1 localhost\n::1 localhost ip6-localhost ip6-loopback\n"; string(contents) != want {
-				t.Errorf("Contents of %s = %q, want %q", hosts, contents, want)
+				contents, err := os.ReadFile(p)
+				if err != nil {
+					t.Fatal(err)
+				}
+				if string(contents) != f.contents {
+					t.Errorf("Contents of %s = %q, want %q", p, contents, f.contents)
+				}
 			}
 		})
 	}

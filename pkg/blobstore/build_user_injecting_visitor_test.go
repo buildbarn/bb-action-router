@@ -132,3 +132,31 @@ func TestBuildUserInjectingVisitor_OtherFilesPassThrough(t *testing.T) {
 	require.NoError(t, v.OnFileSeen(context.Background(), "etc/hosts", strings.NewReader("127.0.0.1 localhost\n"), 0o644))
 	require.Equal(t, "127.0.0.1 localhost\n", rec.files["etc/hosts"])
 }
+
+func TestBuildUserInjectingVisitor_AddMissingFiles(t *testing.T) {
+	user := UnixUser{UID: 1000, GID: 1000, Name: "build"}
+
+	t.Run("both missing", func(t *testing.T) {
+		rec := newRecordingVisitor()
+		v := NewBuildUserInjectingVisitor(rec, user)
+		require.NoError(t, v.AddMissingFiles(context.Background(), func(string) bool { return true }))
+		require.Equal(t, map[string]string{
+			"etc/passwd": "build:x:1000:1000::/tmp:/bin/sh\n",
+			"etc/group":  "build:x:1000:\n",
+		}, rec.files)
+	})
+
+	t.Run("both present", func(t *testing.T) {
+		rec := newRecordingVisitor()
+		v := NewBuildUserInjectingVisitor(rec, user)
+		require.NoError(t, v.AddMissingFiles(context.Background(), func(string) bool { return false }))
+		require.Empty(t, rec.files)
+	})
+
+	t.Run("only group missing", func(t *testing.T) {
+		rec := newRecordingVisitor()
+		v := NewBuildUserInjectingVisitor(rec, user)
+		require.NoError(t, v.AddMissingFiles(context.Background(), func(path string) bool { return path == "etc/group" }))
+		require.Equal(t, map[string]string{"etc/group": "build:x:1000:\n"}, rec.files)
+	})
+}

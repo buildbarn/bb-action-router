@@ -61,8 +61,9 @@ func TestUploadImageToCASConcurrentCancellation(t *testing.T) {
 		}
 		return digests, nil
 	}).AnyTimes()
-	// Both file blobs and the root directory must survive the other call's cancellation.
-	mockCas.EXPECT().Put(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil).Times(3)
+	// The file blobs and the root directory must survive the other call's cancellation: the two files of the image,
+	// and the /etc/passwd, /etc/group and /etc that the uploader adds, as the image has none.
+	mockCas.EXPECT().Put(gomock.Any(), gomock.Any(), gomock.Any()).Return(nil).Times(6)
 	uploader := NewImageToCasUploader(docker.NewImagePuller(nil, 0, time.Minute), casInfo, blobstore.UnixUser{})
 	done := make(chan error, 1)
 	go func() {
