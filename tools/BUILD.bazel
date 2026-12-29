@@ -1,6 +1,6 @@
 # gazelle:ignore
 load("@bazel_features_version//:version.bzl", "version")
-load("@com_github_buildbarn_bb_storage//tools:bazel_version_check.bzl", "bazel_version_check")
+load("@com_github_buildbarn_bb_storage//:bazel_version_check.bzl", "bazel_version_check")
 
 bazel_version_check(
     name = "validate_bazel_version",
