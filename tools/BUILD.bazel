@@ -1,1 +1,17 @@
 # gazelle:ignore
+load("@bazel_skylib//lib:versions.bzl", "versions")
+
+bazel_version = versions.get()
+
+versions.check(
+    minimum_bazel_version = "9.3.3",
+    maximum_bazel_version = "9.3.3",
+    bazel_version = bazel_version,
+)
+
+genrule(
+    name = "validate_bazel_version",
+    outs = ["bazel-version-validated.txt"],
+    cmd = "echo 'Bazel version %s validated' > $@" % bazel_version,
+    visibility = ["//visibility:public"],
+)

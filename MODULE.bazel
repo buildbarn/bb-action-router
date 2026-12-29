@@ -1,6 +1,7 @@
 module(name = "com_github_buildbarn_bb_action_router")
 
 bazel_dep(name = "bazel_lib", version = "3.7.2")
+bazel_dep(name = "bazel_skylib", version = "1.9.0")
 bazel_dep(name = "bazel_remote_apis")
 bazel_dep(name = "cli11", version = "2.6.2")
 bazel_dep(name = "com_github_buildbarn_bb_remote_execution")
