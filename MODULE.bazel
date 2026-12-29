@@ -35,8 +35,7 @@ git_override(
 
 git_override(
     module_name = "com_github_buildbarn_bb_storage",
-    commit = "12a331ca75bb12bed63f61f5b8949ab6f1674e85",
-    patches = ["//:patches/com_github_buildbarn_bb_storage/bazelversion-public.diff"],
+    commit = "5043ccebfc7abc1133f9c7ddab708b6214683d92",
     remote = "https://github.com/buildbarn/bb-storage.git",
 )
 
