@@ -1,17 +1,18 @@
 # gazelle:ignore
-load("@bazel_skylib//lib:versions.bzl", "versions")
-
-bazel_version = versions.get()
-
-versions.check(
-    minimum_bazel_version = "9.3.3",
-    maximum_bazel_version = "9.3.3",
-    bazel_version = bazel_version,
-)
+load("@bazel_features_version//:version.bzl", "version")
 
 genrule(
     name = "validate_bazel_version",
+    srcs = ["@com_github_buildbarn_bb_storage//:.bazelversion"],
     outs = ["bazel-version-validated.txt"],
-    cmd = "echo 'Bazel version %s validated' > $@" % bazel_version,
+    cmd = """
+expected=$$(cat $(location @com_github_buildbarn_bb_storage//:.bazelversion))
+actual="%s"
+if test "$$expected" != "$$actual"; then
+  echo "Bazel version mismatch: bb-storage pins $$expected, running Bazel is $$actual" >&2
+  exit 1
+fi
+echo "Bazel version validated: $$actual" > "$@"
+""" % version,
     visibility = ["//visibility:public"],
 )

@@ -1,7 +1,9 @@
 module(name = "com_github_buildbarn_bb_action_router")
 
 bazel_dep(name = "bazel_lib", version = "3.7.2")
-bazel_dep(name = "bazel_skylib", version = "1.9.0")
+
+bazel_dep(name = "bazel_features", version = "1.50.0", dev_dependency = True)
+
 bazel_dep(name = "bazel_remote_apis")
 bazel_dep(name = "cli11", version = "2.6.2")
 bazel_dep(name = "com_github_buildbarn_bb_remote_execution")
@@ -33,7 +35,8 @@ git_override(
 
 git_override(
     module_name = "com_github_buildbarn_bb_storage",
-    commit = "ca3d8b49a5af52eb02ed473dd689d19b949c9e41",
+    commit = "12a331ca75bb12bed63f61f5b8949ab6f1674e85",
+    patches = ["//:patches/com_github_buildbarn_bb_storage/bazelversion-public.diff"],
     remote = "https://github.com/buildbarn/bb-storage.git",
 )
 
@@ -65,6 +68,9 @@ single_version_override(
     module_name = "toolchains_llvm",
     patches = ["//:patches/toolchains_llvm/non-root.diff"],
 )
+
+version = use_extension("@bazel_features//private:extensions.bzl", "version_extension")
+use_repo(version, "bazel_features_globals", "bazel_features_version")
 
 go_sdk = use_extension("@rules_go//go:extensions.bzl", "go_sdk")
 go_sdk.from_file(go_mod = "//:go.mod")
