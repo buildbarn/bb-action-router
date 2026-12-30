@@ -105,13 +105,6 @@ go_deps_dev.module_override(
     path = "mvdan.cc/gofumpt",
 )
 
-# bb-storage's pkg/filesystem references unix.O_SEARCH, which x/sys does not
-# define for Darwin
-go_deps_dev.module_override(
-    patches = ["//:patches/org_golang_x_sys/o-search.diff"],
-    path = "golang.org/x/sys",
-)
-
 # Makes it possible to cross-compile and simplifies building static binaries.
 toolchains_musl = use_extension("@toolchains_musl//:toolchains_musl.bzl", "toolchains_musl", dev_dependency = True)
 toolchains_musl.config(
