@@ -9,3 +9,10 @@ load("@gazelle//:def.bzl", "gazelle")
 # gazelle:resolve_regexp proto go github.com/buildbarn/bb-storage/(.*)/(.*)\.proto @com_github_buildbarn_bb_storage//$1:$2
 # gazelle:resolve_regexp proto google/protobuf/(.*)\.proto @protobuf//:${1}_proto
 gazelle(name = "gazelle")
+
+exports_files([
+    ".bazelversion",
+    ".github/workflows/main.yaml",
+    ".github/workflows/publish-docker.yaml",
+    ".github/workflows/pull-requests.yaml",
+])

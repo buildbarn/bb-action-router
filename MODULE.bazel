@@ -6,6 +6,9 @@ bazel_dep(name = "cli11", version = "2.6.2")
 bazel_dep(name = "com_github_buildbarn_bb_remote_execution")
 bazel_dep(name = "com_github_buildbarn_bb_storage")
 bazel_dep(name = "com_github_buildbarn_go_xdr")
+
+bazel_dep(name = "diff.bzl", version = "0.6.0", dev_dependency = True)
+
 bazel_dep(name = "gazelle", version = "0.54.0")
 bazel_dep(name = "googleapis", version = "0.0.0-20260929-28769825")
 
@@ -32,7 +35,7 @@ git_override(
 
 git_override(
     module_name = "com_github_buildbarn_bb_storage",
-    commit = "ca3d8b49a5af52eb02ed473dd689d19b949c9e41",
+    commit = "a167775ca4da0fdfe1c315b4c1e518a5acd3db5c",
     remote = "https://github.com/buildbarn/bb-storage.git",
 )
 
@@ -100,13 +103,6 @@ go_deps_dev.module_override(
 go_deps_dev.module_override(
     patches = ["@com_github_buildbarn_bb_storage//:patches/cc_mvdan_gofumpt/unused-receiver-idents.diff"],
     path = "mvdan.cc/gofumpt",
-)
-
-# bb-storage's pkg/filesystem references unix.O_SEARCH, which x/sys does not
-# define for Darwin
-go_deps_dev.module_override(
-    patches = ["//:patches/org_golang_x_sys/o-search.diff"],
-    path = "golang.org/x/sys",
 )
 
 # Makes it possible to cross-compile and simplifies building static binaries.
