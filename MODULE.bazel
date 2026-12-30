@@ -6,6 +6,7 @@ bazel_dep(name = "cli11", version = "2.6.2")
 bazel_dep(name = "com_github_buildbarn_bb_remote_execution")
 bazel_dep(name = "com_github_buildbarn_bb_storage")
 bazel_dep(name = "com_github_buildbarn_go_xdr")
+bazel_dep(name = "diff.bzl", version = "0.6.0", dev_dependency = True)
 bazel_dep(name = "gazelle", version = "0.54.0")
 bazel_dep(name = "googleapis", version = "0.0.0-20260929-28769825")
 
