@@ -11,6 +11,7 @@ load("@gazelle//:def.bzl", "gazelle")
 gazelle(name = "gazelle")
 
 exports_files([
+    ".bazelversion",
     ".github/workflows/main.yaml",
     ".github/workflows/publish-docker.yaml",
     ".github/workflows/pull-requests.yaml",

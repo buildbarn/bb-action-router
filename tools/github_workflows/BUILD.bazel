@@ -19,18 +19,36 @@ jsonnet_to_json(
 
 diff(
     name = "validate_main_workflow",
-    srcs = [":main.yaml", "//:.github/workflows/main.yaml"],
+    srcs = [
+        ":main.yaml",
+        "//:.github/workflows/main.yaml",
+    ],
     validate = True,
 )
 
 diff(
     name = "validate_publish_docker_workflow",
-    srcs = [":publish-docker.yaml", "//:.github/workflows/publish-docker.yaml"],
+    srcs = [
+        ":publish-docker.yaml",
+        "//:.github/workflows/publish-docker.yaml",
+    ],
     validate = True,
 )
 
 diff(
     name = "validate_pull_requests_workflow",
-    srcs = [":pull-requests.yaml", "//:.github/workflows/pull-requests.yaml"],
+    srcs = [
+        ":pull-requests.yaml",
+        "//:.github/workflows/pull-requests.yaml",
+    ],
+    validate = True,
+)
+
+diff(
+    name = "validate_bazelversion",
+    srcs = [
+        "//:.bazelversion",
+        "@com_github_buildbarn_bb_storage//:.bazelversion",
+    ],
     validate = True,
 )
