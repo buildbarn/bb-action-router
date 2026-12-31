@@ -26,7 +26,8 @@ bazel_dep(name = "toolchains_musl", version = "0.1.27.bcr.1")
 # registry.
 git_override(
     module_name = "bazel_remote_apis",
-    commit = "e0c0554bfc8a37abf336c3e78070684367738e1d",
+    commit = "adbf4a27c86fbea4a37637a6cbcacef372406fe7",
+    patches = ["//:patches/bazel_remote_apis/upstream-pr-378.diff"],
     remote = "https://github.com/bazelbuild/remote-apis.git",
 )
 
@@ -73,6 +74,7 @@ go_deps.from_file(go_mod = "//:go.mod")
 use_repo(
     go_deps,
     "cc_mvdan_gofumpt",
+    "com_github_bazelbuild_remote_apis",
     "com_github_google_go_containerregistry",
     "com_github_patrickmn_go_cache",
     "com_github_prometheus_client_golang",
