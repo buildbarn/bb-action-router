@@ -19,6 +19,8 @@ import (
 
 // DirectoryBackedBlobAccess is a simple filesystem-backed BlobAccess.
 type DirectoryBackedBlobAccess struct {
+	bb_blobstore.NonPrefetchingBlobAccess
+
 	dir string
 }
 

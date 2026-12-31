@@ -2,23 +2,24 @@ module(name = "com_github_buildbarn_bb_action_router")
 
 bazel_dep(name = "bazel_lib", version = "3.7.2")
 bazel_dep(name = "bazel_remote_apis")
+bazel_dep(name = "cel-spec", version = "0.27.0")
 bazel_dep(name = "cli11", version = "2.6.2")
 bazel_dep(name = "com_github_buildbarn_bb_remote_execution")
 bazel_dep(name = "com_github_buildbarn_bb_storage")
 bazel_dep(name = "com_github_buildbarn_go_xdr")
 bazel_dep(name = "gazelle", version = "0.54.0")
-bazel_dep(name = "googleapis", version = "0.0.0-20260929-28769825")
+bazel_dep(name = "googleapis", version = "0.0.0-20261103-57aa4dbc")
 
 bazel_dep(name = "googletest", version = "1.18.0.bcr.1", dev_dependency = True)
 
 bazel_dep(name = "platforms", version = "1.1.0")
 bazel_dep(name = "protobuf", version = "36.2")
 bazel_dep(name = "rules_cc", version = "0.2.25")
-bazel_dep(name = "rules_go", version = "0.64.2")
-bazel_dep(name = "rules_img", version = "0.3.22")
+bazel_dep(name = "rules_go", version = "0.65.0")
+bazel_dep(name = "rules_img", version = "0.3.28")
 bazel_dep(name = "rules_jsonnet", version = "0.7.2")
-bazel_dep(name = "rules_shell", version = "0.8.0")
-bazel_dep(name = "toolchains_llvm", version = "1.10.0")
+bazel_dep(name = "rules_shell", version = "0.10.0")
+bazel_dep(name = "toolchains_llvm", version = "1.13.0")
 bazel_dep(name = "toolchains_musl", version = "0.1.27.bcr.1")
 
 # bb-storage, bb-remote-execution and go-xdr are not published to any Bazel
@@ -32,7 +33,7 @@ git_override(
 
 git_override(
     module_name = "com_github_buildbarn_bb_storage",
-    commit = "ca3d8b49a5af52eb02ed473dd689d19b949c9e41",
+    commit = "ec2d2c4e8b68cefb2a16496141cb84fd26007e56",
     remote = "https://github.com/buildbarn/bb-storage.git",
 )
 
@@ -100,13 +101,6 @@ go_deps_dev.module_override(
 go_deps_dev.module_override(
     patches = ["@com_github_buildbarn_bb_storage//:patches/cc_mvdan_gofumpt/unused-receiver-idents.diff"],
     path = "mvdan.cc/gofumpt",
-)
-
-# bb-storage's pkg/filesystem references unix.O_SEARCH, which x/sys does not
-# define for Darwin
-go_deps_dev.module_override(
-    patches = ["//:patches/org_golang_x_sys/o-search.diff"],
-    path = "golang.org/x/sys",
 )
 
 # Makes it possible to cross-compile and simplifies building static binaries.
