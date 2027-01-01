@@ -57,6 +57,8 @@ message ActionPipeline {
 //   .ActionMnemonic            RequestMetadata.action_mnemonic
 //   .ConfigurationID           RequestMetadata.configuration_id
 //   .CorrelatedInvocationsID   RequestMetadata.correlated_invocations_id
+//   .ToolName                  RequestMetadata.tool_details.tool_name
+//   .ToolVersion               RequestMetadata.tool_details.tool_version
 // plus the funcs `trimPrefix` and `trimSuffix`. The RequestMetadata accessors
 // are stamp-style: the action cache is keyed on the original (pre-rewrite)
 // action, so referencing them does not cause cache misses.
@@ -155,7 +157,8 @@ message EditEnvironment {
 //                                    action.arguments
 //   action.working_directory   command working directory (read + assign).
 //   action.invocation_id, .target_label, .action_mnemonic,
-//     .configuration_id, .correlated_invocations_id
+//     .configuration_id, .correlated_invocations_id,
+//     .tool_name, .tool_version
 //                              read-only RequestMetadata accessors ("" when the
 //                              client didn't supply metadata).
 // To reject an action (e.g. enforce a pinned image digest) call the Starlark

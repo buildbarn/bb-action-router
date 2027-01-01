@@ -321,17 +321,23 @@ def process(action):
 
 func TestRunStarlarkRequestMetadata(t *testing.T) {
 	s := newState(nil, "", nil, nil)
-	s.requestMetadata = &remoteexecution.RequestMetadata{ToolInvocationId: "inv-123", TargetId: "//foo:bar"}
+	s.requestMetadata = &remoteexecution.RequestMetadata{
+		ToolDetails:      &remoteexecution.ToolDetails{ToolName: "bazel", ToolVersion: "9.3.0"},
+		ToolInvocationId: "inv-123",
+		TargetId:         "//foo:bar",
+	}
 	err := runScript(t, `
 def process(action):
     action.environment["BUILD_INVOCATION_ID"] = action.invocation_id
     action.environment["BUILD_TARGET"] = action.target_label
+    action.environment["BUILD_TOOL"] = action.tool_name + "@" + action.tool_version
 `, s)
 	require.NoError(t, err)
 	sortEnvironment(s.command)
 	require.Equal(t, []*remoteexecution.Command_EnvironmentVariable{
 		{Name: "BUILD_INVOCATION_ID", Value: "inv-123"},
 		{Name: "BUILD_TARGET", Value: "//foo:bar"},
+		{Name: "BUILD_TOOL", Value: "bazel@9.3.0"},
 	}, s.command.EnvironmentVariables)
 }
 
@@ -339,7 +345,7 @@ func TestRunStarlarkRequestMetadataNilSafe(t *testing.T) {
 	s := newState(nil, "", nil, nil) // requestMetadata is nil
 	err := runScript(t, `
 def process(action):
-    action.environment["X"] = action.invocation_id
+    action.environment["X"] = action.invocation_id + action.tool_name + action.tool_version
 `, s)
 	require.NoError(t, err)
 	require.Equal(t, "", s.command.EnvironmentVariables[0].Value)
